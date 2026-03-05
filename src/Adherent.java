@@ -16,9 +16,9 @@ public class Adherent {
         this.reservations = new ArrayList<>();
     }
 
-    public int getId()                       { return id; }
-    public String getNom()                   { return nom; }
-    public Abonnement getAbonnement()        { return abonnement; }
+    public int getId()                         { return id; }
+    public String getNom()                     { return nom; }
+    public Abonnement getAbonnement()          { return abonnement; }
     public List<Reservation> getReservations() { return reservations; }
 
     public void reserver(Seance s) {
@@ -38,6 +38,28 @@ public class Adherent {
         return reservations.stream()
                 .filter(r -> r.getSeance().getDateHeure().isAfter(now))
                 .collect(Collectors.toList());
+    }
+
+    // PHASE 2 — Réservations confirmées uniquement
+    public List<Reservation> reservationsConfirmees() {
+        return reservations.stream()
+                .filter(r -> r.getStatut() == StatutReservation.CONFIRMEE)
+                .collect(Collectors.toList());
+    }
+
+    // PHASE 2 — Vérifie si l'adhérent a accès au sauna via son abonnement
+    public boolean aAccesSauna() {
+        return abonnement.permetAccesSauna();
+    }
+
+    // PHASE 2 — Nombre de crédits coach restants (inclus - utilisés)
+    public int creditsCoachRestants() {
+        long utilises = reservations.stream()
+                .filter(r -> r.getStatut() == StatutReservation.CONFIRMEE)
+                .flatMap(r -> r.getPrestations().stream())
+                .filter(p -> p.getCode().equals("COACH"))
+                .count();
+        return abonnement.creditsCoachInclus() - (int) utilises;
     }
 
     @Override
